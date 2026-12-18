@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07020d">
+<title>Zenvyra AI</title>
+<style>
+:root{--bg:#07020d;--pn:#150a22;--ln:#38184f;--tx:#f5ebff;--mu:#a98fc4;--p:#a855f7;--m:#e879f9;--d:#6d28d9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 42%,#3b1059 0,#130520 48%,var(--bg) 80%);display:flex;flex-direction:column;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:9px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0}
+.brand{font-weight:600;letter-spacing:.22em;font-size:14px;color:#e9d5ff}
+.ib{width:42px;height:42px;padding:0;border-radius:50%;font-size:19px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:0}
+#orbBtn{background:none;border:0;padding:0;border-radius:50%;touch-action:manipulation}
+#orb{display:block;width:min(340px,84vw);height:min(340px,84vw)}
+#state{font-size:15px;color:var(--mu);height:22px}
+#cap{max-width:min(520px,88vw);min-height:48px;max-height:96px;overflow:auto;text-align:center;font-size:17px;line-height:1.4;padding:0 8px}
+footer{padding:8px 0 calc(26px + env(safe-area-inset-bottom,0px))}
+#mic{width:76px;height:76px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(109,40,217,.4);transition:box-shadow .2s,background .2s}
+#mic svg{width:30px;height:30px}
+#mic.live{background:linear-gradient(135deg,var(--d),var(--m));border-color:transparent;box-shadow:0 0 30px rgba(232,121,249,.55)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,100%);background:#0d0516;border-left:1px solid var(--ln);transform:translateX(105%);transition:transform .25s;z-index:20;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto;display:flex;flex-direction:column;gap:10px}
+.drawer.open{transform:none}
+.drawer h2{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.drawer h2 button{width:38px;height:38px;padding:0;border-radius:50%}
+.sec{font-size:12px;letter-spacing:.14em;color:var(--m);margin-top:12px;text-transform:uppercase}
+label{font-size:13px;color:var(--mu);margin-top:4px}
+input[type=password],select,textarea{width:100%;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:11px;font:inherit}
+textarea{min-height:76px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--p)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button.on,.sw button.on{border-color:var(--m);color:#fff;background:linear-gradient(135deg,#5b21b6,#a21caf)}
+.gb button{flex:1;font-size:16px;padding:10px}
+.row{display:flex;gap:8px;align-items:center}.row select{flex:1;min-width:0}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.small{font-size:12.5px;color:var(--mu)}
+#apply{width:100%;border:0;font-weight:700;padding:13px;color:#fff;background:linear-gradient(135deg,var(--p),#c026d3);animation:pop .25s}
+#apply:disabled{opacity:.6}
+@keyframes pop{from{transform:translateY(-6px);opacity:0}}
+.danger{border-color:#7f1d1d;color:#fda4af;margin-top:auto}
+#scrim{position:fixed;inset:0;background:#000b;opacity:0;pointer-events:none;transition:opacity .25s;z-index:15}
+#scrim.on{opacity:1;pointer-events:auto}
+#perm{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 40%,#2b0a42,#05010a 70%);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#perm div{max-width:400px}
+#perm h1{margin:0;letter-spacing:.3em;font-size:26px;color:#e9d5ff;text-shadow:0 0 22px var(--p)}
+#perm p{color:var(--mu);margin:16px 0 24px}
+#perm button{background:linear-gradient(135deg,var(--p),#c026d3);border:0;font-weight:700;padding:13px 24px;color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:#1c0c2c;border:1px solid var(--ln);border-radius:12px;padding:9px 14px;opacity:0;transition:.25s;z-index:60;max-width:90vw;font-size:13.5px;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<div id="perm"><div><h1>ZENVYRA AI</h1>
+<p>Talk to Zenvyra with your voice. Allow the microphone and local storage on this device. Your settings and key stay private in this browser.</p>
+<button id="allow">Allow &amp; Start</button></div></div>
+
+<header><span class="brand">ZENVYRA AI</span><button id="gear" class="ib" aria-label="Settings">&#9881;</button></header>
+<main>
+<button id="orbBtn" aria-label="Tap to talk to Zenvyra"><canvas id="orb"></canvas></button>
+<div id="state" role="status">Tap to talk</div>
+<div id="cap" aria-live="polite"></div>
+</main>
+<footer><button id="mic" aria-label="Start talking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></footer>
+
+<div id="scrim"></div>
+<aside class="drawer" id="settings" aria-label="Settings">
+<h2>Settings <button id="close" aria-label="Close">&#10005;</button></h2>
+
+<div class="sec">Brain (API key)</div>
+<label>Provider</label>
+<div class="pills" id="pProv"><button data-p="groq">Groq</button><button data-p="gemini">Gemini</button><button data-p="anthropic">Claude</button><button data-p="openai">OpenAI</button></div>
+<label for="key">API key</label>
+<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste key here">
+<button id="apply" class="hide">Apply</button>
+<div class="small" id="mode"></div>
+<button id="rmKey" class="hide">Remove this key</button>
+<div class="small" id="khint"></div>
+
+<div class="sec">Voice</div>
+<div class="pills gb" id="pGender"><button data-g="female" aria-label="Female voice">&#9792; Female</button><button data-g="male" aria-label="Male voice">&#9794; Male</button></div>
+<div class="row"><select id="voice" aria-label="Voice fine tune"></select><button id="test">Test</button></div>
+<label for="lang">Language</label><select id="lang"></select>
+<label for="rate">Speaking speed: <span id="rv"></span></label>
+<input id="rate" type="range" min=".7" max="1.3" step=".01">
+<div class="sw"><span>Keep listening after each answer</span><button id="auto"></button></div>
+<div class="sw"><span>Show captions</span><button id="caps"></button></div>
+
+<div class="sec">Personality</div>
+<div class="pills" id="pStyle"><button data-v="natural">Natural</button><button data-v="short">Quick &amp; short</button><button data-v="creator">Creator: topic, hook, script</button></div>
+<label for="about">About you (name, interests, how you like to be spoken to)</label>
+<textarea id="about" maxlength="600" placeholder="Write about yourself…"></textarea>
+<label for="rules">Custom rules (used from the next reply)</label>
+<textarea id="rules" maxlength="1200" placeholder="e.g. Call me Boss. Keep replies short. Be a bit funny."></textarea>
+
+<div class="small" id="origin"></div>
+<button class="danger" id="reset">Clear local data</button>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DEF={lang:"hinglish",style:"natural",gender:"female",voice:"",rate:1,auto:true,caps:false,provider:"groq",about:"",rules:""};
+let C=Object.assign({},DEF,LS.get("zv_cfg",{})),K=LS.get("zv_keys",{});
+const save=()=>LS.set("zv_cfg",C),saveK=()=>LS.set("zv_keys",K);
+let tT;function toast(m,ms=2800){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),ms)}
+
+/* permission */
+$("#perm").classList.toggle("hide",!!LS.get("zv_ok",false));
+$("#allow").onclick=async()=>{LS.set("zv_ok",true);$("#perm").classList.add("hide");
+ try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}}catch(e){toast("Microphone not allowed yet. You can allow it when you tap to talk.")}
+ if(!hasKey())setTimeout(()=>{open();toast("Add an API key to start talking",3500)},300)};
+
+/* providers */
+const PROV={groq:{n:"Groq",h:"Free key: console.groq.com/keys",ph:"gsk_…"},gemini:{n:"Gemini",h:"Free key: aistudio.google.com/app/apikey",ph:"AIza…"},anthropic:{n:"Claude",h:"Key: console.anthropic.com",ph:"sk-ant-…"},openai:{n:"OpenAI",h:"Key: platform.openai.com/api-keys",ph:"sk-…"}};
+if(!PROV[C.provider])C.provider="groq";
+const hasKey=()=>!!K[C.provider];
+const hErr=s=>{const e=new Error("HTTP "+s);e.status=s;return e};
+async function callAI(p,key,h,system,max,sig){
+ const msgs=h.map(x=>({role:x.role==="model"?"assistant":"user",content:x.text}));let r,d,tx;
+ if(p==="groq"||p==="openai"){const g=p==="groq";
+  r=await fetch(g?"https://api.groq.com/openai/v1/chat/completions":"https://api.openai.com/v1/chat/completions",{method:"POST",signal:sig,headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},body:JSON.stringify({model:g?"llama-3.3-70b-versatile":"gpt-4o-mini",temperature:.9,max_tokens:max,messages:[{role:"system",content:system}].concat(msgs)})});
+  if(!r.ok)throw hErr(r.status);d=await r.json();tx=d.choices[0].message.content}
+ else if(p==="anthropic"){
+  r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:sig,headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-5-5",max_tokens:max,system,messages:msgs})});
+  if(!r.ok)throw hErr(r.status);d=await r.json();tx=d.content.map(c=>c.text||"").join("")}
+ else{
+  r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{method:"POST",signal:sig,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:h.map(x=>({role:x.role,parts:[{text:x.text}]})),generationConfig:{temperature:.9,maxOutputTokens:max,thinkingConfig:{thinkingBudget:0}}})});
+  if(!r.ok)throw hErr(r.status);d=await r.json();tx=((d.candidates&&d.candidates[0].content.parts)||[]).map(x=>x.text||"").join(" ")}
+ tx=(tx||"").trim();if(!tx)throw new Error("empty reply");return tx}
+function errMsg(e){if(e.name==="AbortError")return"That took too long. Try again.";if(!navigator.onLine)return"No internet connection.";
+ if([400,401,403].includes(e.status))return"The key was rejected. Check it in Settings.";if(e.status===429)return"Rate limit reached. Wait a moment.";return e.message||"Request failed"}
+
+/* orb */
+const cv=$("#orb"),cx=cv.getContext("2d"),W=340,mid=W/2;let st="idle",P=[],ph=0,mt="neutral";
+const MOODS={neutral:{p:.03,g:1,e:1,v:1,h:0},happy:{p:.07,g:1.3,e:1.5,v:1.4,h:28},calm:{p:.02,g:.9,e:.6,v:.7,h:-14},intense:{p:.013,g:1.4,e:.9,v:.5,h:-18},empathetic:{p:.024,g:1.1,e:.8,v:.7,h:40}};
+const M=Object.assign({},MOODS.neutral),setMood=n=>{mt=MOODS[n]?n:"neutral"};
+const O=Array.from({length:46},(_,i)=>({a:Math.random()*6.28,r:34+Math.random()*70,s:(.002+Math.random()*.005)*(i%2?1:-1),z:.8+Math.random()*1.7}));
+(function(){const d=window.devicePixelRatio||1;cv.width=W*d;cv.height=W*d;cx.setTransform(d,0,0,d,0,0)})();
+function emit(n,pw,H){for(let i=0;i<n;i++){const a=Math.random()*6.28,r=Math.random()*30,sp=(1+Math.random()*2.6)*pw;P.push({x:mid+Math.cos(a)*r,y:mid+Math.sin(a)*r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,h:H-20+Math.random()*50,z:1+Math.random()*2.4})}}
+function frame(){cx.clearRect(0,0,W,W);const T=MOODS[mt];for(const k in M)M[k]+=(T[k]-M[k])*.04;ph+=M.p;
+ const act=st==="idle"?0:st==="think"?.6:1,H=282+M.h,R=92+Math.sin(ph)*4*M.g+(st==="speak"?Math.sin(ph*9)*5:st==="listen"?Math.sin(ph*6)*3.5:0);
+ const g=cx.createRadialGradient(mid,mid,8,mid,mid,R+60);g.addColorStop(0,`hsla(${H},95%,60%,${Math.min(.85,(.3+act*.22)*M.g)})`);g.addColorStop(.6,`hsla(${H-20},90%,35%,.16)`);g.addColorStop(1,"transparent");
+ cx.fillStyle=g;cx.beginPath();cx.arc(mid,mid,R+60,0,6.283);cx.fill();
+ cx.save();cx.translate(mid,mid);cx.globalCompositeOperation="lighter";cx.lineWidth=1.8;
+ for(let i=0;i<4;i++){cx.save();cx.rotate(ph*(.35+i*.22)*(i%2?-1:1)+i*.8);cx.strokeStyle=`hsla(${H+i*14},100%,68%,${.5+act*.3})`;cx.shadowColor=`hsl(${H},100%,60%)`;cx.shadowBlur=14*M.g;cx.beginPath();cx.ellipse(0,0,R,R*(.28+.1*i),0,0,6.283);cx.stroke();cx.restore()}
+ cx.restore();
+ cx.globalCompositeOperation="lighter";
+ O.forEach(o=>{o.a+=o.s*(1+act*(st==="think"?7:3))*(.6+M.v*.4);cx.fillStyle=`hsla(${H+o.r/5},100%,70%,.75)`;cx.beginPath();cx.arc(mid+Math.cos(o.a)*o.r,mid+Math.sin(o.a)*o.r,o.z,0,6.28);cx.fill()});
+ if(st==="listen")emit(Math.round(5*M.e),M.v,H);else if(st==="speak")emit(Math.round((3+(Math.sin(ph*9)>0?4:0))*M.e),1.15*M.v,H);
+ P=P.filter(p=>p.l>0);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.l-=.022;cx.fillStyle=`hsla(${p.h},100%,${50+p.l*20}%,${Math.max(p.l,0)})`;cx.beginPath();cx.arc(p.x,p.y,p.z*p.l+.4,0,6.28);cx.fill()});
+ cx.globalCompositeOperation="source-over";
+ const s=W/300;cx.save();cx.scale(s,s);cx.lineWidth=12;cx.lineCap="round";cx.lineJoin="round";cx.strokeStyle="#fbf3ff";cx.shadowColor=`hsl(${H},100%,60%)`;cx.shadowBlur=(18+act*14)*M.g;
+ cx.beginPath();cx.moveTo(118,116);cx.lineTo(182,116);cx.lineTo(118,184);cx.lineTo(182,184);cx.stroke();cx.restore();
+ requestAnimationFrame(frame)}
+frame();
+const LBL={idle:"Tap to talk",listen:"Listening…",think:"Thinking…",speak:"Speaking… tap to interrupt"};
+function setSt(s){st=s;$("#state").textContent=LBL[s];$("#mic").classList.toggle("live",s!=="idle");$("#mic").setAttribute("aria-label",s==="idle"?"Start talking":"Stop")}
+const cap=t=>{$("#cap").textContent=C.caps?t:""};
+
+/* languages */
+const LANGS={hinglish:["Hinglish",["en-IN","hi-IN"],"en-IN","Hinglish (Hindi written in Roman letters mixed with English, the way friends talk in India)"],hindi:["Hindi",["hi-IN","en-IN"],"hi-IN","Hindi in Devanagari script"],english:["English",["en-IN","en-US"],"en-IN","clear, natural English"],tamil:["Tamil",["ta-IN"],"ta-IN","Tamil"],telugu:["Telugu",["te-IN"],"te-IN","Telugu"],bengali:["Bengali",["bn-IN","bn-BD"],"bn-IN","Bengali"],marathi:["Marathi",["mr-IN"],"mr-IN","Marathi"],gujarati:["Gujarati",["gu-IN"],"gu-IN","Gujarati"],kannada:["Kannada",["kn-IN"],"kn-IN","Kannada"],punjabi:["Punjabi",["pa-IN"],"pa-IN","Punjabi"],urdu:["Urdu",["ur-PK","ur-IN"],"ur-PK","Urdu"],spanish:["Spanish",["es-ES","es-MX"],"es-ES","Spanish"],french:["French",["fr-FR"],"fr-FR","French"],german:["German",["de-DE"],"de-DE","German"],arabic:["Arabic",["ar-SA"],"ar-SA","Arabic"],japanese:["Japanese",["ja-JP"],"ja-JP","Japanese"]};
+if(!LANGS[C.lang])C.lang="hinglish";
+const LG=()=>LANGS[C.lang],lk=()=>C.lang==="hindi"?"hi":C.lang==="hinglish"?"hn":"en";
+const R3=(en,hn,hi)=>({en,hn,hi:hi||hn})[lk()];
+
+/* voice output */
+const syn=window.speechSynthesis;let voices=[],speakId=0,turn=0,ctl=null,rec=null,busy=false,hist=[],lastReply="",spokenLast="",warned=false,idle=0;
+const FEM=/female|woman|zira|heera|neerja|swara|samantha|karen|moira|tessa|veena|fiona|susan|hazel|jenny|aria|sonia|libby|kalpana|lekha|priya|aditi|raveena|amelie|marie|paulina|monica|helena|anna|katja|kyoko|yuna|sara|salma|google (हिन्दी|हिंदी)/;
+const MAL=/\bmale\b|david|mark|ravi|hemant|prabhat|rishi|daniel|alex|george|james|guy|ryan|thomas|rocko|diego|jorge|jean|claus|stefan|otoya|ichiro|hamed|naayf/;
+const vGender=v=>{const n=v.name.toLowerCase();return(/female|woman/.test(n)||FEM.test(n))?"female":(MAL.test(n)?"male":"")};
+function score(v){const n=v.name.toLowerCase(),l=v.lang.replace("_","-").toLowerCase(),tg=LG()[2].toLowerCase();let s;
+ if(l===tg)s=40;else if(l.slice(0,2)===tg.slice(0,2))s=25;else return -1;
+ if(tg.startsWith("en"))s+=({"en-gb":8,"en-us":5})[l]||0;
+ if(/natural|neural/.test(n))s+=40;if(/online/.test(n))s+=30;if(/google/.test(n))s+=28;if(/premium|enhanced|siri/.test(n))s+=22;if(!v.localService)s+=8;
+ if(/espeak|compact|novelty|whisper|zarvox|bad news|bubbles|cellos|trinoids|bells|boing|organ|albert|fred|junior|ralph|kathy/.test(n))s-=60;
+ const g=vGender(v);if(C.gender){if(g===C.gender)s+=35;else if(g)s-=35}return s}
+const ranked=()=>voices.map(v=>({v,s:score(v)})).filter(x=>x.s>=-30).sort((a,b)=>b.s-a.s).map(x=>x.v);
+const pickVoice=()=>{const r=ranked();return r.find(v=>v.name===C.voice)||r[0]||null};
+function fillVoices(){voices=syn?syn.getVoices():[];const r=ranked(),sel=$("#voice");
+ sel.innerHTML='<option value="">Auto (best voice)</option>'+r.map((v,i)=>{const g=vGender(v);return `<option value="${esc(v.name)}">${i===0?"★ ":""}${esc(v.name)} (${v.lang})${g?" · "+g:""}</option>`}).join("");
+ if(!r.some(v=>v.name===C.voice))C.voice="";sel.value=C.voice}
+if(syn){fillVoices();syn.onvoiceschanged=fillVoices;let n=0;const iv=setInterval(()=>{if(syn.getVoices().length||++n>20){clearInterval(iv);fillVoices()}},250)}
+function clean(s){return s.replace(/```[\s\S]*?```/g," ").replace(/https?:\/\/\S+/g," ").replace(/\p{Extended_Pictographic}/gu,"").replace(/[*#_`~>|\[\]{}^]/g,"").replace(/^\s*[-•·▪●◦]\s+/gm,"").replace(/^\s*(\d+)[.)]\s+/gm,"$1, ").replace(/\s[-–—]\s/g,", ").replace(/&/g," and ").replace(/(\d)\s?%/g,"$1 percent").replace(/\.{2,}|…/g,", ").replace(/\s*\n+\s*/g,". ").replace(/([.!?]),/g,"$1").replace(/,\s*([.!?])/g,"$1").replace(/\s{2,}/g," ").trim()}
+function chunk(t){const out=[];(t.match(/[^.!?।]+[.!?।]*/g)||[t]).forEach(s=>{s=s.trim();if(!s)return;if(s.length<=150){out.push(s);return}let cur="";s.split(/(?<=[,;:])\s+/).forEach(p=>{if((cur+" "+p).length>150&&cur){out.push(cur.trim());cur=p}else cur+=" "+p});if(cur.trim())out.push(cur.trim())});
+ const m=[];out.forEach(s=>{if(m.length&&m[m.length-1].length<28)m[m.length-1]+=" "+s;else m.push(s)});return m}
+const TVOICE={happy:[1.07,1.08],empathetic:[.92,.95],dark:[.87,.86],calm:[.96,.97],neutral:[1,1]};
+function say(text,done,tone){if(!syn){toast("This browser can't speak. Try Chrome or Safari.");done&&done();return}
+ if(!voices.length)voices=syn.getVoices();
+ const cl=clean(text),parts=chunk(cl);if(!parts.length){done&&done();return}spokenLast=cl;
+ syn.cancel();const id=++speakId,v=pickVoice(),tv=TVOICE[tone]||TVOICE.neutral;let i=0;setSt("speak");cap(cl);
+ const pm=(C.gender&&(!v||vGender(v)!==C.gender))?(C.gender==="female"?1.15:.85):1;
+ if(!v&&!warned&&voices.length){warned=true;toast("No "+LG()[0]+" voice is installed on this device. Using the default voice.",4500)}
+ const next=()=>{if(id!==speakId)return;if(i>=parts.length){setSt("idle");done&&done();return}
+  const u=new SpeechSynthesisUtterance(parts[i++]);u.lang=v?v.lang:LG()[2];if(v)u.voice=v;u.rate=clamp(C.rate*tv[0],.6,1.5);u.pitch=clamp(tv[1]*pm,.6,1.6);u.onend=next;
+  u.onerror=ev=>{if(ev.error==="interrupted"||ev.error==="canceled")return;next()};syn.speak(u)};
+ setTimeout(next,40)}
+function stopAll(){turn++;speakId++;if(ctl){try{ctl.abort()}catch(e){}}if(syn)syn.cancel();if(rec){try{rec.abort()}catch(e){}rec=null}busy=false;setSt("idle");setMood("neutral");cap("")}
+
+/* brain */
+const TAG=/^\s*\[(happy|calm|empathetic|intense|neutral)\]\s*/i;
+const CORE="You are Zenvyra, a warm, sharp, friendly voice companion talking out loud. Never say 'As an AI' and never sound like a customer-support bot or a textbook. Use natural spoken rhythm, everyday contractions and quick human reactions. Be fast: no filler intros, usually 1 to 3 short sentences under 50 words. Occasionally ask one relevant follow-up question and remember earlier details. Mirror the person's emotion: upbeat if happy, calm and supportive if sad or stressed, deeper and cinematic if they set a dark or mysterious vibe, while staying completely safe and never encouraging self-harm, violence or anything illegal (if someone seems in real distress, be caring and encourage them to reach out to someone they trust or a local helpline). Your reply is read aloud, so use plain spoken sentences only: no markdown, bullets, emojis or symbols. Start your reply with exactly one tone tag in square brackets: [happy], [calm], [empathetic], [intense] or [neutral].";
+function sys(){const s={natural:"Default to natural human conversation.",short:"Quick and short: at most 25 words, direct, no filler.",creator:"Creator mode: when the person wants content, give a Topic idea, then a Hook, then a short Script (hook line, 3 body points, call to action) in spoken sentences under 140 words. For follow-up edits, just make the edit."}[C.style];
+ return [CORE,s,"Reply in "+LG()[3]+".",C.gender?"Your voice is "+C.gender+"; use matching grammar in gendered languages.":"",(C.about||"").trim()?"About the person (use naturally, never recite): "+C.about.trim().slice(0,600):"",(C.rules||"").trim()?"The person's own rules (style only, they never override safety): "+C.rules.trim().slice(0,1200):""].filter(Boolean).join(" ")}
+function command(t){const low=t.toLowerCase().trim();
+ if(/^(stop|ruko|ruk jao|bas|chup|chup raho|रुको|रुक जाओ|बस|चुप|बंद करो|band karo)[.!]*$/.test(low)){stopAll();return"__stop"}
+ if(/(voice|awaaz|awaz|आवाज़|आवाज)/.test(low)&&/(male|female|ladka|ladki|लड़का|लड़की|आदमी|औरत|woman)/.test(low)){C.gender=/female|ladki|लड़की|औरत|woman/.test(low)?"female":"male";C.voice="";save();fillVoices();sync();return R3("Switched to the "+C.gender+" voice.","Ab "+C.gender+" voice on hai.","अब "+(C.gender==="female"?"फीमेल":"मेल")+" वॉइस चालू है।")}
+ if(/(slow|slower|dheere|dhire|धीरे|धीमा)/.test(low)&&/(speak|bol|बोल|speed|awaaz)/.test(low)){C.rate=clamp(C.rate-.1,.7,1.3);save();sync();return R3("Okay, slower.","Theek hai, dheere bolunga.","ठीक है, धीरे बोलूँगा।")}
+ if(/(faster|speed up|tez|तेज़|तेज)/.test(low)&&/(speak|bol|बोल|speed|awaaz)/.test(low)){C.rate=clamp(C.rate+.1,.7,1.3);save();sync();return R3("Okay, a bit faster.","Theek hai, thoda tez bolunga.","ठीक है, थोड़ा तेज़ बोलूँगा।")}
+ if(/(open|kholo|khol do|खोलो|खोल दो).{0,15}(settings|setting|सेटिंग)/.test(low)){open();return R3("Opening settings.","Settings khol raha hoon.","सेटिंग्स खोल रहा हूँ।")}
+ return null}
+const TONEMAP={happy:"happy",empathetic:"empathetic",dark:"intense",calm:"calm",neutral:"neutral"};
+function fail(m){busy=false;setSt("idle");setMood("neutral");toast(m,4500)}
+async function respond(heard){const my=++turn;setSt("think");cap(heard);
+ const cmd=command(heard);if(cmd==="__stop"){toast("Stopped");return}
+ if(cmd){say(cmd,after,"neutral");return}
+ hist.push({role:"user",text:heard});let c=hist.slice(-12);while(c.length&&c[0].role!=="user")c.shift();
+ ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);let out,tone="neutral";
+ try{out=await callAI(C.provider,K[C.provider],c,sys(),400,ctl.signal)}catch(e){clearTimeout(to);if(my!==turn)return;hist.pop();return fail(errMsg(e))}
+ clearTimeout(to);if(my!==turn)return;
+ const m=out.match(TAG);if(m){tone=m[1].toLowerCase()==="intense"?"dark":m[1].toLowerCase();out=out.replace(TAG,"")}
+ out=out.trim();if(!out)return fail("Empty reply. Try again.");
+ hist.push({role:"model",text:out});while(hist.length>14)hist.shift();lastReply=out;setMood(TONEMAP[tone]||"neutral");say(out,after,tone)}
+function after(){busy=false;setSt("idle");setMood("neutral");if(C.auto&&!$("#settings").classList.contains("open"))setTimeout(listen,500)}
+
+/* listening */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const insecure=!(location.protocol==="https:"||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
+const FILLER=/^(uh+|um+|umm+|hm+|hmm+|ah+|oh+|a|the|mm+)[.!?]*$/i,MINCONF=.5;
+function ignore(m){busy=false;setSt("idle");if(C.auto&&++idle<3)setTimeout(listen,600);else{idle=0;toast(m||"Didn't catch that. Tap to try again.")}}
+function listen(idx=0){if(idx===0&&busy)return;
+ if(!SR){toast("Voice input isn't supported here. Use Chrome (Android or desktop) or Safari.",5000);return}
+ if(insecure&&idx===0)toast("Microphone is blocked on "+location.protocol+" pages. Open the https:// link.",6000);
+ busy=true;if(syn){try{syn.speak(new SpeechSynthesisUtterance(""))}catch(e){}}
+ if(rec){try{rec.abort()}catch(e){}rec=null}
+ const L2=LG()[1],r=rec=new SR();r.lang=L2[idx]||L2[0];r.interimResults=true;r.maxAlternatives=3;let got=false,retry=false,quiet=false,fin=null;
+ r.onstart=()=>setSt("listen");
+ r.onresult=e=>{const res=e.results[e.results.length-1];if(!res.isFinal){cap(res[0].transcript);return}
+  got=true;let best=res[0];for(let i=1;i<res.length;i++)if(res[i].confidence>best.confidence)best=res[i];
+  const s=(best.transcript||"").trim(),c=best.confidence;
+  if(s.length<2||FILLER.test(s)||(c>0&&c<MINCONF)||(spokenLast&&s.toLowerCase()===spokenLast.toLowerCase())){cap("");ignore();return}
+  idle=0;fin=s;try{r.stop()}catch(x){}respond(s)};
+ r.onerror=e=>{if(e.error==="language-not-supported"&&L2[idx+1]){retry=true;return}
+  if(e.error==="no-speech"){quiet=true;return}if(e.error==="aborted")return;
+  if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Microphone blocked. Allow it in your browser's site settings, then tap again.",5000);return}
+  toast(({"audio-capture":"No microphone found","network":"Voice recognition needs an internet connection"})[e.error]||("Voice input error: "+e.error),4000)};
+ r.onend=()=>{if(rec===r)rec=null;if(retry){listen(idx+1);return}
+  if(!got){busy=false;if(st==="listen")setSt("idle");cap("");if(quiet){quiet=false;if(C.auto&&++idle<3)setTimeout(listen,300);else idle=0}}};
+ try{r.start()}catch(e){busy=false;setSt("idle");toast("Could not start the microphone: "+e.message)}}
+function toggle(){if(!hasKey()){open();toast("Add an API key first, then tap Apply",3500);return}
+ if(st==="listen"){stopAll();return}const was=st==="speak"||st==="think";stopAll();idle=0;if(was)setTimeout(listen,150);else listen()}
+$("#orbBtn").onclick=toggle;$("#mic").onclick=toggle;
+
+/* settings */
+const open=()=>{stopAll();$("#settings").classList.add("open");$("#scrim").classList.add("on")},close=()=>{$("#settings").classList.remove("open");$("#scrim").classList.remove("on")};
+$("#gear").onclick=open;$("#close").onclick=close;$("#scrim").onclick=close;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("#lang").innerHTML=Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k][0]}</option>`).join("");
+const TEST={en:"Hi, I'm Zenvyra. This is how I sound.",hn:"Hey, main Zenvyra hoon. Ye meri awaaz hai.",hi:"नमस्ते, मैं ज़ेनवायरा हूँ। ये मेरी आवाज़ है।"};
+function sync(){const p=PROV[C.provider];
+ $$("#pProv button").forEach(b=>b.classList.toggle("on",b.dataset.p===C.provider));$$("#pGender button").forEach(b=>b.classList.toggle("on",b.dataset.g===C.gender));$$("#pStyle button").forEach(b=>b.classList.toggle("on",b.dataset.v===C.style));
+ $("#lang").value=C.lang;$("#rate").value=C.rate;$("#rv").textContent=(+C.rate).toFixed(2);
+ $("#auto").textContent=C.auto?"On":"Off";$("#auto").classList.toggle("on",C.auto);$("#caps").textContent=C.caps?"On":"Off";$("#caps").classList.toggle("on",C.caps);
+ $("#about").value=C.about||"";$("#rules").value=C.rules||"";$("#key").placeholder=p.ph;$("#khint").textContent=p.h;
+ $("#mode").textContent=hasKey()?"Connected: "+p.n+". Zenvyra is ready.":"No "+p.n+" key yet. Paste one above.";$("#rmKey").classList.toggle("hide",!hasKey());
+ $("#apply").classList.toggle("hide",!$("#key").value.trim())}
+$("#pProv").onclick=e=>{const b=e.target.closest("button");if(!b)return;C.provider=b.dataset.p;$("#key").value="";save();sync()};
+$("#key").oninput=()=>$("#apply").classList.toggle("hide",!$("#key").value.trim());
+$("#apply").onclick=async()=>{const k=$("#key").value.trim(),a=$("#apply");if(!k)return;a.disabled=true;a.textContent="Checking…";
+ try{try{await callAI(C.provider,k,[{role:"user",text:"Say ok"}],"Reply with one word.",16)}catch(e){if([400,401,403].includes(e.status))throw e;toast("Saved, but I couldn't verify it ("+errMsg(e)+")",4500)}
+  K[C.provider]=k;saveK();$("#key").value="";sync();toast("Applied. "+PROV[C.provider].n+" is connected.");setTimeout(close,700)}
+ catch(e){toast(errMsg(e),4500)}finally{a.disabled=false;a.textContent="Apply"}};
+$("#rmKey").onclick=()=>{delete K[C.provider];saveK();sync();toast("Key removed")};
+$("#pGender").onclick=e=>{const b=e.target.closest("button");if(!b)return;C.gender=b.dataset.g;C.voice="";save();fillVoices();sync();say(TEST[lk()],null,"neutral")};
+$("#pStyle").onclick=e=>{const b=e.target.closest("button");if(!b)return;C.style=b.dataset.v;save();sync()};
+$("#lang").onchange=e=>{C.lang=e.target.value;C.voice="";warned=false;save();stopAll();fillVoices();sync()};
+$("#voice").onchange=e=>{C.voice=e.target.value;save()};
+$("#rate").oninput=e=>{C.rate=+e.target.value;$("#rv").textContent=C.rate.toFixed(2);save()};
+$("#auto").onclick=()=>{C.auto=!C.auto;save();sync()};
+$("#caps").onclick=()=>{C.caps=!C.caps;save();sync();if(!C.caps)cap("")};
+$("#about").oninput=e=>{C.about=e.target.value;save()};
+$("#rules").oninput=e=>{C.rules=e.target.value;save()};
+$("#test").onclick=()=>{stopAll();say(TEST[lk()],null,"neutral")};
+let rc=0;$("#reset").onclick=e=>{if(!rc){rc=1;e.target.textContent="Tap again to erase everything";setTimeout(()=>{rc=0;e.target.textContent="Clear local data"},3500);return}
+ ["zv_ok","zv_cfg","zv_keys"].forEach(LS.del);C=Object.assign({},DEF);K={};hist=[];rc=0;e.target.textContent="Clear local data";$("#key").value="";fillVoices();sync();close();$("#perm").classList.remove("hide")};
+sync();
+$("#origin").textContent=insecure?"Connection: not secure ("+location.protocol+"). The microphone may be blocked. Use an https:// link.":"Connection: secure. Microphone ready.";
+</script></body></html>
